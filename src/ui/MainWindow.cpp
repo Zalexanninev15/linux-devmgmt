@@ -484,8 +484,7 @@ void MainWindow::showProperties() {
         m_model->deviceField(idx, "sysfsPciPath").toString(),
         m_model->deviceField(idx, "deviceType").toString(),
         m_model->deviceField(idx, "btAddress").toString(),
-        m_model->deviceField(idx, "noDriverNeeded").toBool(),
-        m_model->deviceField(idx, "airpodsBattery").toBool()
+        m_model->deviceField(idx, "noDriverNeeded").toBool()
     };
     DevicePropertiesDialog dlg(info, this);
     connect(&dlg, &DevicePropertiesDialog::disableToggled,

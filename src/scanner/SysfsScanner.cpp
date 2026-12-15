@@ -1,5 +1,4 @@
 #include "SysfsScanner.h"
-#include "AirPodsScanner.h"
 #include "DeviceUtils.h"
 #include "DeviceOps.h"
 #include "KnownDriverDates.h"
@@ -2230,33 +2229,6 @@ QVector<Device> scanUPowerBatteries(const QVector<UPowerDevice> &upower,
     return out;
 }
 
-// AirPods broadcast their levels in a vendor advertisement rather than any
-// standard channel, so reading them costs an LE scan that competes with audio
-// playback (see AirPodsScanner.h). Too disruptive to do on every refresh, so
-// this only lists the headsets and the properties dialog offers a button to
-// read the levels on demand.
-QVector<Device> scanAirPodsPlaceholders() {
-    QVector<Device> out;
-    for (const AirPodsDevice &pods : connectedAirPods()) {
-        Device d;
-        d.name         = "Battery on " + pods.name;
-        d.manufacturer = btCompanyName("004c");
-        d.status       = "No battery level";
-        d.driver       = "btusb";
-        DriverInfo di = moduleDriverInfo(d.driver);
-        d.driverVersion = di.version;
-        d.driverAuthor  = di.author;
-        d.driverDate    = di.date;
-        d.isDkms        = di.isDkms;
-        d.btAddress     = pods.address;
-        d.rawLocation   = pods.address;
-        d.location      = "on " + pods.name;
-        d.airpodsBattery = true;
-        out.append(d);
-    }
-    return out;
-}
-
 } // namespace
 
 QVector<DeviceCategory> scanDevices() {
@@ -2276,7 +2248,6 @@ QVector<DeviceCategory> scanDevices() {
     auto batteries = scanBatteries(upowerDevices, &claimedUPower);
     batteries += scanHidBatteries();
     batteries += scanUPowerBatteries(upowerDevices, claimedUPower);
-    batteries += scanAirPodsPlaceholders();
     addIfAny("Batteries", "kded5", batteries);
     addIfAny("Bluetooth Radios", "network-bluetooth", scanBluetooth());
     addIfAny("Game controllers", "input-gaming",
